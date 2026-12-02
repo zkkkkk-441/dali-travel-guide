@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f1e7">
+<title>大理行旅手册</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --paper:#f6f1e7;--sheet:#fffdf8;--ink:#1c2b3a;--ink2:#46525e;--muted:#8a8f93;--rule:#e4dccb;
+  --gold:#b0863a;--d1:#b5532e;--d2:#1f6e8c;--d3:#5c6670;--food:#c27a1a;--park:#2f5d9e;--ok:#3f8a5a;--warn:#c9483a;--note:#b0863a;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#14181c;--sheet:#1b2026;--ink:#ece6da;--ink2:#c3bdb1;--muted:#8d9399;--rule:#2e353c;--gold:#d2a95c;}}
+:root[data-theme="dark"]{--paper:#14181c;--sheet:#1b2026;--ink:#ece6da;--ink2:#c3bdb1;--muted:#8d9399;--rule:#2e353c;--gold:#d2a95c;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+.book{max-width:1280px;margin:0 auto;padding:0 16px 48px}
+button{font:inherit;color:inherit}
+
+/* COVER */
+.cover{position:relative;height:600px;border-radius:0 0 28px 28px;overflow:hidden;margin:0 -16px}
+#coverMap{position:absolute;inset:0;filter:saturate(.85) brightness(.9)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,30,.1),rgba(10,20,30,.25) 45%,rgba(10,20,30,.9));pointer-events:none;z-index:400}
+.cover-in{position:absolute;left:0;right:0;bottom:0;z-index:500;color:#f7f1e3;padding:0 56px 40px}
+.eyebrow{font-family:var(--serif);letter-spacing:.5em;font-size:13px;color:#e8cf98;text-transform:uppercase}
+.cover h1{font-family:var(--serif);font-weight:900;font-size:92px;line-height:1;margin:12px 0 6px;letter-spacing:.08em}
+.cover h1 small{font-size:26px;letter-spacing:.3em;font-weight:600;margin-left:16px;color:#e8cf98;vertical-align:middle}
+.cover .lede{font-family:var(--serif);font-size:19px;letter-spacing:.12em}
+.cover-meta{display:flex;margin-top:24px;border-top:1px solid rgba(232,207,152,.45);padding-top:14px;flex-wrap:wrap;row-gap:10px}
+.cm{padding-right:28px;margin-right:28px;border-right:1px solid rgba(232,207,152,.3)}
+.cm:last-child{border:0}
+.cm .k{font-size:11px;letter-spacing:.3em;color:#e8cf98}
+.cm .v{font-family:var(--serif);font-size:19px;font-weight:600}
+.seal{position:absolute;top:36px;right:48px;z-index:500;width:84px;height:84px;border:2px solid #c9483a;color:#c9483a;background:rgba(255,248,235,.88);font-family:var(--serif);font-weight:900;font-size:21px;line-height:1.05;display:grid;place-items:center;text-align:center;transform:rotate(-6deg);border-radius:6px}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+.toc a{font-size:13px;text-decoration:none;color:var(--ink2);border:1px solid var(--rule);background:var(--sheet);padding:4px 12px;border-radius:999px}
+.toc a:hover{border-color:var(--gold);color:var(--gold)}
+
+/* chapter */
+.chapter{margin-top:56px}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:end;margin-bottom:18px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.ch-no{font-family:var(--serif);font-size:68px;line-height:.85;color:var(--gold);font-weight:900}
+.ch-t .k{font-size:11px;letter-spacing:.4em;color:var(--muted);text-transform:uppercase}
+.ch-t h2{font-family:var(--serif);font-size:32px;margin:2px 0 0;font-weight:900;letter-spacing:.06em}
+.ch-t p{margin:4px 0 0;color:var(--ink2)}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:22px;overflow:hidden}
+
+/* PLANNER */
+.planner{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);height:calc(100vh - 40px);min-height:640px;max-height:900px;position:relative}
+.mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0;background:#dfe7ea}
+.soft .leaflet-tile-pane{filter:saturate(.6) sepia(.1) contrast(.96) brightness(1.03)}
+.leaflet-container{font-family:var(--sans)}
+.mtools{position:absolute;left:12px;bottom:14px;z-index:800;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.tg{border:1px solid rgba(0,0,0,.1);background:rgba(255,253,248,.95);color:#1c2b3a;border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tg.off{opacity:.45}
+.tg.play{background:#1c2b3a;color:#fff;border-color:#1c2b3a}
+.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--rule)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.tab{border:0;background:transparent;padding:14px 8px 12px;cursor:pointer;text-align:center;border-bottom:3px solid transparent}
+.tab b{display:block;font-family:var(--serif);font-size:17px}
+.tab span{font-size:12px;color:var(--muted)}
+.tab.on{border-bottom-color:var(--c);background:color-mix(in srgb,var(--c) 6%,transparent)}
+.tab.on b{color:var(--c)}
+.dayhead{padding:14px 20px 10px;border-bottom:1px dashed var(--rule)}
+.dayhead .t{font-family:var(--serif);font-weight:900;font-size:19px;color:var(--c)}
+.dayhead .s{font-size:12.5px;color:var(--ink2)}
+.dayhead .wx{display:inline-block;margin-left:8px;font-size:12px;color:var(--muted)}
+.list{overflow:auto;padding:8px 14px 40px;flex:1;scroll-behavior:smooth}
+.it{position:relative;display:grid;grid-template-columns:64px 1fr;gap:0 12px;padding:12px 10px 12px 6px;border-radius:14px;cursor:pointer;transition:background .2s}
+.it:hover{background:color-mix(in srgb,var(--c) 5%,transparent)}
+.it.on{background:color-mix(in srgb,var(--c) 10%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.it .tm{font-family:var(--serif);font-weight:900;font-size:14.5px;text-align:right;line-height:1.35;padding-top:2px;font-variant-numeric:tabular-nums}
+.it .tm small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.it h4{margin:0;font-family:var(--serif);font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.it h4 .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font:800 11.5px var(--sans);display:grid;place-items:center}
+.it h4 .no.f{background:var(--food)}
+.it h4 .no.g{background:var(--muted)}
+.it .orig{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.it .orig::before{content:"原计划 ";color:var(--gold);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:11.3px;border-radius:999px;padding:0 8px;border:1px solid var(--rule);color:var(--ink2);background:var(--paper);line-height:1.8}
+.chip.ct{border-color:transparent;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-weight:700}
+.chip.cw{border-color:transparent;background:var(--warn);color:#fff;font-weight:700}
+.chip.cb{border-color:transparent;background:var(--note);color:#fff;font-weight:700}
+.chip.cg{border-color:transparent;background:var(--ok);color:#fff;font-weight:700}
+.more{display:none;margin-top:8px}
+.it.on .more{display:block}
+.tipbox{font-size:12.8px;border-radius:10px;padding:7px 10px;margin-top:6px;line-height:1.6}
+.tipbox.t{background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--ink)}
+.tipbox.w{background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--ink)}
+.pk{margin-top:8px;border:1px solid color-mix(in srgb,var(--park) 35%,transparent);border-radius:12px;overflow:hidden}
+.pk-h{font-size:12px;font-weight:700;color:#fff;background:var(--park);padding:3px 10px;display:flex;justify-content:space-between}
+.pk-r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 10px;border-top:1px dashed var(--rule);font-size:12.5px;align-items:center}
+.pk-r:first-of-type{border-top:0}
+.pk-r b{font-family:var(--serif);font-size:13.5px}
+.pk-r .pr{font-weight:800;color:var(--park);white-space:nowrap}
+.pk-r .ds{grid-column:1/-1;color:var(--ink2);font-size:12px;line-height:1.55}
+.pk-r .nav{grid-column:1/-1;display:flex;gap:6px}
+.nav a{font-size:11.5px;text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:0 9px;color:var(--park);background:var(--sheet)}
+.nav a:hover{border-color:var(--park)}
+.navs{display:flex;gap:6px;margin-top:6px}
+
+/* markers */
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35);border:2px solid #fff;transition:transform .2s}
+.pin span{transform:rotate(45deg);color:#fff;font-weight:800;font-size:12px}
+.pin.big{transform:rotate(-45deg) scale(1.35)}
+.pin.alert::after{content:"!";position:absolute;top:-8px;right:-8px;transform:rotate(45deg);width:15px;height:15px;border-radius:50%;background:var(--warn);color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;border:1.5px solid #fff}
+.ppin{display:flex;align-items:center;gap:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.ppin b{width:22px;height:22px;border-radius:6px;background:var(--park);color:#fff;font:900 13px var(--sans);display:grid;place-items:center;border:1.5px solid #fff}
+.ppin span{background:#fff;color:var(--park);font:800 11px var(--sans);padding:1px 6px;border-radius:0 6px 6px 0;margin-left:-3px;border:1.5px solid var(--park);border-left:0;white-space:nowrap}
+.leaflet-tooltip.lbl{background:rgba(255,253,248,.95);border:0;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-family:var(--serif);font-weight:700;font-size:12.5px;color:#1c2b3a;padding:2px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.leaflet-tooltip.leg{background:transparent;border:0;padding:0;box-shadow:none;color:#fff;font-size:11.5px;font-weight:700}
+.leaflet-tooltip.leg::before{display:none}
+.leaflet-tooltip.leg span{display:inline-block;padding:1px 9px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{margin:12px 14px;font-family:var(--sans);min-width:230px;max-width:290px}
+.pp h5{margin:0 0 6px;font-family:var(--serif);font-size:15.5px}
+.pp .r{display:grid;grid-template-columns:42px 1fr;font-size:12.5px;line-height:1.55;gap:2px 6px}
+.pp .r b{color:#8a8f93;font-weight:500}
+.pp .t{margin-top:7px;font-size:12.3px;background:#fbf3e3;border-radius:8px;padding:5px 8px;color:#6b4d16}
+.pp .w{margin-top:6px;font-size:12.3px;background:#fbe9e6;border-radius:8px;padding:5px 8px;color:#8f2f22}
+.pp .nav{margin-top:8px;display:flex;gap:6px}
+.car{font-size:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+
+/* PARK TABLE */
+.ptab{width:100%;border-collapse:collapse;font-size:13.3px}
+.ptab th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.ptab td{padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ptab tr:last-child td{border-bottom:0}
+.ptab tr{cursor:pointer}
+.ptab tr:hover td{background:color-mix(in srgb,var(--park) 5%,transparent)}
+.ptab .pr{font-weight:800;color:var(--park);white-space:nowrap}
+.ptab .st{font-family:var(--serif);font-weight:700}
+.dtag{font-size:11px;font-weight:700;color:#fff;border-radius:5px;padding:0 6px}
+
+/* check / tips / food */
+.chk{display:grid;grid-template-columns:repeat(3,1fr)}
+.ck{padding:18px 20px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ck:nth-child(3n){border-right:0}
+.ck .n{font-family:var(--serif);font-weight:900;font-size:16.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-family:var(--sans);font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:0 7px;line-height:1.8}
+.b-ok{background:var(--ok)}.b-bk{background:var(--warn)}.b-nt{background:var(--note)}
+.ck dl{margin:8px 0 0;display:grid;grid-template-columns:40px 1fr;gap:3px 8px;font-size:12.8px;line-height:1.6}
+.ck dt{color:var(--muted)}
+.ck dd{margin:0;color:var(--ink2)}
+.ck .src{margin-top:6px;font-size:11px;color:var(--muted)}
+.tips{display:grid;grid-template-columns:1fr 1fr}
+.tcol{padding:22px 24px}
+.tcol+.tcol{border-left:1px solid var(--rule)}
+.tcol h3{margin:0 0 10px;font-family:var(--serif);font-size:19px}
+.tp{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 0;border-top:1px dashed var(--rule)}
+.tp:first-of-type{border-top:0}
+.tp .e{font-size:21px;line-height:1.2}
+.tp b{font-family:var(--serif);font-size:14.5px}
+.tp p{margin:2px 0 0;font-size:12.8px;color:var(--ink2);line-height:1.6}
+.tp .s{font-size:11px;color:var(--muted)}
+.food{display:grid;grid-template-columns:repeat(3,1fr)}
+.fz{padding:20px 22px;border-right:1px solid var(--rule)}
+.fz:last-child{border-right:0}
+.fz h3{margin:0;font-family:var(--serif);font-size:18px}
+.fz .when{font-size:12px;color:var(--muted);margin-bottom:8px}
+.fi{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--rule)}
+.fi .e{font-size:20px}
+.fi b{font-family:var(--serif);font-size:14px;display:block;line-height:1.3}
+.fi span{font-size:11.5px;color:var(--muted)}
+.fi em{font-style:normal;font-size:12px;color:var(--food);font-weight:700;white-space:nowrap}
+.todo{display:grid;grid-template-columns:repeat(2,1fr)}
+.todo label{display:flex;gap:10px;align-items:flex-start;padding:12px 20px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13.5px}
+.todo label:nth-child(odd){border-right:1px solid var(--rule)}
+.todo input{margin-top:4px;accent-color:var(--gold);width:16px;height:16px}
+.todo label.done span{text-decoration:line-through;color:var(--muted)}
+.todo b{font-family:var(--serif)}
+.colophon{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.06em}
+.colophon .mk{font-family:var(--serif);font-size:20px;color:var(--gold);letter-spacing:.5em;margin-bottom:6px}
+
+@media (max-width:980px){
+  .planner{grid-template-columns:1fr;height:auto;max-height:none}
+  .mapwrap{height:52vh;position:sticky;top:0;z-index:5}
+  .side{border-left:0;border-top:1px solid var(--rule)}
+  .list{overflow:visible}
+  .chk,.food,.tips,.todo{grid-template-columns:1fr}
+  .ck,.fz{border-right:0}.fz{border-bottom:1px solid var(--rule)}.tcol+.tcol{border-left:0;border-top:1px solid var(--rule)}
+  .todo label:nth-child(odd){border-right:0}
+  .cover{height:560px}.cover h1{font-size:56px}.cover h1 small{display:block;margin:8px 0 0;font-size:19px}.cover-in{padding:0 22px 28px}.seal{right:18px;top:18px;width:62px;height:62px;font-size:15px}
+  .cm{padding-right:14px;margin-right:14px}.cm .v{font-size:15px}
+  .ptab .hide-m{display:none}
+}
+
+/* ===== iPhone / mobile app layout ===== */
+.mhead,.msheet{display:none}
+body.m{overflow:hidden;height:100vh;height:100dvh;overscroll-behavior:none}
+.m .book{display:none}
+.m .mapwrap{position:fixed;inset:0;height:auto;z-index:1}
+.m .mhead{display:flex;position:fixed;left:0;right:0;top:0;z-index:1001;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) 14px 9px;background:color-mix(in srgb,var(--paper) 90%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+.mhead b{font-family:var(--serif);font-size:18px;font-weight:900;letter-spacing:.06em;display:block;line-height:1.25}
+.mhead span{font-size:11.5px;color:var(--muted);display:block}
+.mhead .seal-s{flex:none;width:38px;height:38px;border:1.5px solid #c9483a;color:#c9483a;font:900 11px/1.05 var(--serif);display:grid;place-items:center;text-align:center;border-radius:5px;transform:rotate(-6deg)}
+.m .mtools{top:calc(env(safe-area-inset-top) + 66px);bottom:auto;left:10px;right:58px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.m .mtools::-webkit-scrollbar{display:none}
+.m .tg{flex:none;padding:6px 11px}
+.m .leaflet-top.leaflet-right{top:calc(env(safe-area-inset-top) + 58px)}
+.m .leaflet-control-zoom{display:none}
+.m .leaflet-tooltip.lbl{font-size:11px;padding:1px 6px}
+.m .msheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:1000;
+  height:calc(100dvh - env(safe-area-inset-top) - 62px);background:var(--sheet);border-radius:20px 20px 0 0;
+  box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(var(--ty,50%));transition:transform .3s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.msheet.drag{transition:none}
+.mgrab{touch-action:none;flex:none}
+.mgrab .bar{padding:9px 0 5px;display:grid;place-items:center}
+.mgrab .bar i{width:40px;height:5px;border-radius:3px;background:var(--rule)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 10px;border-bottom:1px solid var(--rule);scrollbar-width:none;touch-action:pan-x}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.panes{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.pane{display:none}.pane.on{display:block}
+.pane .ptitle{font-family:var(--serif);font-weight:900;font-size:19px;padding:14px 16px 2px}
+.pane .psub{font-size:12px;color:var(--muted);padding:0 16px 10px;line-height:1.6}
+.m .pane .sheet{border-radius:0;border-left:0;border-right:0}
+.m .tabs{position:sticky;top:0;z-index:2;background:var(--sheet)}
+.m .tab{padding:10px 4px 8px}.m .tab b{font-size:15px}.m .tab span{font-size:11px}
+.m .dayhead{padding:10px 16px 8px}
+.m .dayhead .t{font-size:17px}.m .dayhead .wx{display:block;margin:0}
+.m .list{overflow:visible;padding:4px 6px 16px}
+.m .it{grid-template-columns:50px 1fr;gap:0 10px;padding:11px 8px 11px 4px}
+.m .it h4{font-size:15.5px}
+.m .pk-r .nav a,.m .navs a{padding:3px 12px;font-size:12.5px}
+.m .chk,.m .food,.m .tips,.m .todo{grid-template-columns:1fr}
+.m .ck,.m .fz{border-right:0}.m .fz{border-bottom:1px solid var(--rule)}
+.m .tcol+.tcol{border-left:0;border-top:1px solid var(--rule)}
+.m .todo label:nth-child(odd){border-right:0}
+.m .ptab td,.m .ptab th{padding:9px 10px}
+.m .ptab .hide-m{display:none}
+.m .mcolo{padding:18px 16px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+.m .leaflet-popup-content{min-width:200px;max-width:250px}
+.m .mhead>div:first-child{min-width:0}
+.m .panes{overflow-x:hidden}
+.m .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m .it{grid-template-columns:50px minmax(0,1fr)}
+.m .it>div{min-width:0}
+.m .pk-r{grid-template-columns:minmax(0,1fr) auto}
+.m .pk-r b,.m .it h4,.m .orig,.m .ds{overflow-wrap:anywhere}
+.m .ptab{table-layout:fixed}
+.m .ptab td{overflow-wrap:anywhere}
+.m .ptab th:nth-child(1),.m .ptab td:nth-child(1){width:30%}
+.m .ptab th:nth-child(3),.m .ptab td:nth-child(3){width:24%}
+.m .ptab th:nth-child(5),.m .ptab td:nth-child(5){width:22%}
+.m .ptab td.nav{white-space:normal!important}
+.m .ptab td.nav a{display:inline-block;margin:2px 0}
+</style>
+</head>
+<body>
+<div class="book">
+
+<section class="cover">
+  <div id="coverMap"></div>
+  <div class="seal">风花<br>雪月</div>
+  <div class="cover-in">
+    <div class="eyebrow">Dali · Self-drive · Travel Handbook</div>
+    <h1>大理<small>自驾行旅手册</small></h1>
+    <div class="lede">苍山俯瞰洱海 · 顺时针环湖 · 冬季海鸥季</div>
+    <div class="cover-meta">
+      <div class="cm"><div class="k">抵达</div><div class="v">12/5 周六 08:35</div></div>
+      <div class="cm"><div class="k">离开</div><div class="v">12/7 周一 10:00</div></div>
+      <div class="cm"><div class="k">交通</div><div class="v">机场取车 · 自驾</div></div>
+      <div class="cm"><div class="k">天气</div><div class="v">三天晴 · 4–18℃</div></div>
+    </div>
+  </div>
+</section>
+<nav class="toc">
+  <a href="#plan">行程地图</a><a href="#parking">停车总览</a><a href="#check">开放与预约</a><a href="#tips">避雷与建议</a><a href="#food">美食</a><a href="#todo">出发清单</a>
+</nav>
+
+<!-- 01 PLANNER -->
+<section class="chapter" id="plan">
+  <div class="ch-head"><div class="ch-no">01</div><div class="ch-t"><div class="k">Interactive Itinerary</div><h2>行程 · 地图 · 停车</h2><p>时间和顺序完全按你的 Word 计划。点左侧任意一项，地图会飞到那里，并显示附近的停车场、价格和一键导航。地图下方可以开关图层，也可以播放当天路线。</p></div></div>
+  <div class="sheet planner">
+    <div class="mapwrap">
+      <div id="map" class="soft"></div>
+      <div class="mtools">
+        <button class="tg" data-layer="spot"><i style="background:var(--d2)"></i>景点</button>
+        <button class="tg" data-layer="park"><i style="background:var(--park);border-radius:3px"></i>停车场</button>
+        <button class="tg" data-layer="route"><i style="background:var(--ink)"></i>路线</button>
+        <button class="tg play" id="play">▶ 播放当日路线</button>
+        <button class="tg" id="fit">⤢ 全览</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="tabs">
+        <button class="tab on" data-day="sat" style="--c:var(--d1)"><b>周六 12/5</b><span>古城 · 苍山</span></button>
+        <button class="tab" data-day="sun" style="--c:var(--d2)"><b>周日 12/6</b><span>顺时针环洱海</span></button>
+        <button class="tab" data-day="mon" style="--c:var(--d3)"><b>周一 12/7</b><span>还车返程</span></button>
+      </div>
+      <div class="dayhead" id="dayhead"></div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 PARKING -->
+<section class="chapter" id="parking">
+  <div class="ch-head"><div class="ch-no">02</div><div class="ch-t"><div class="k">Parking</div><h2>停车总览</h2><p>每个下车点附近的公共停车场和价格。价格来自小红书近期的自驾笔记，以现场公示为准。点任意一行会在地图上定位。</p></div></div>
+  <div class="sheet" style="overflow-x:auto"><table class="ptab" id="ptab"></table></div>
+</section>
+
+<!-- 03 CHECK -->
+<section class="chapter" id="check">
+  <div class="ch-head"><div class="ch-no">03</div><div class="ch-t"><div class="k">Hours · Tickets · Notices</div><h2>开放时间与预约核查</h2><p>12 月 2 日核查。来源：百度百科、携程、马蜂窝、大众点评、大理发布、小红书近期笔记。</p></div></div>
+  <div class="sheet chk">
+    <div class="ck"><div class="n">中和索道 <span class="badge b-nt">现场购票</span></div><dl><dt>时间</dt><dd>约 08:00/08:30 开；部分笔记写 16:00 停止检票；17:00 收班（只下不上）</dd><dt>门票</dt><dd>往返 + 苍山门票约 95–130 元</dd><dt>预约</dt><dd>不用预约；不能网上买票，带身份证</dd><dt>通知</dt><dd>去年 12/8–12/11 曾检修停运。今年截至 12/2 没查到停运公告。<b>出发前一天看一下公众号「苍山洗马潭索道」</b></dd></dl><div class="src">百度百科 · 小红书 · 大众点评 4.9</div></div>
+    <div class="ck"><div class="n">海舌公园 <span class="badge b-bk">上午需预约</span></div><dl><dt>时间</dt><dd>免费时段 09:00–12:00；下午收费</dd><dt>门票</dt><dd>你下午到，需要现场买票，约 40–45 元</dd><dt>预约</dt><dd>免费票要在小程序「爱在海舌蜜月半岛」提前一天抢</dd></dl><div class="src">新浪 · 百度文库 · 大众点评 4.9 · 小红书 11 月笔记</div></div>
+    <div class="ck"><div class="n">三塔倒影公园 <span class="badge b-ok">无需预约</span></div><dl><dt>时间</dt><dd>大众点评 08:00–18:00</dd><dt>门票</dt><dd>有三塔套票可以直接进；没有的话在门口买饮品低消（9.9 元起）入园</dd></dl><div class="src">大众点评 4.8 · 百度百科 · 马蜂窝</div></div>
+    <div class="ck"><div class="n">云想山 <span class="badge b-ok">免费</span></div><dl><dt>位置</dt><dd>下关巍山路 531 号（路极公园）</dd><dt>门票</dt><dd>草坪免费；核心观景区低消 38 元</dd><dt>车程</dt><dd>中和索道出发约 52 分钟；日落 18:38</dd></dl><div class="src">大众点评 4.9 · Google 地图</div></div>
+    <div class="ck"><div class="n">龙龛码头 / 古渡 <span class="badge b-ok">免费</span></div><dl><dt>时间</dt><dd>全天开放</dd><dt>日出</dt><dd>12 月初约 07:50–08:00</dd></dl><div class="src">大众点评 4.9 · 小红书 12/2 笔记</div></div>
+    <div class="ck"><div class="n">喜洲古镇 <span class="badge b-ok">免费</span></div><dl><dt>门票</dt><dd>古镇免费；游客中心 80 元套票可以不买</dd><dt>提示</dt><dd>商业化重，路边有人拦车收停车费</dd></dl><div class="src">大众点评 4.9（11506 条）</div></div>
+    <div class="ck"><div class="n">鹿卧山 / 海天阁 <span class="badge b-ok">免费</span></div><dl><dt>停车</dt><dd>路边免费</dd><dt>提示</dt><dd>下坡土路陡滑；海天阁离鹿卧山约 600 m</dd></dl><div class="src">大众点评 4.3 · 小红书</div></div>
+    <div class="ck"><div class="n">小普陀 <span class="badge b-ok">岸边免费</span></div><dl><dt>时间</dt><dd>登岛 09:00–18:00</dd><dt>门票</dt><dd>船票约 15 元</dd></dl><div class="src">百度百科 · 大众点评 4.8</div></div>
+    <div class="ck"><div class="n">兴盛大桥 <span class="badge b-ok">免费</span></div><dl><dt>时间</dt><dd>全天开放 · 桥灯约 19:00–20:30</dd><dt>提示</dt><dd>桥上有车，只走人行道；下关风大</dd></dl><div class="src">小红书 10 月笔记</div></div>
+  </div>
+</section>
+
+<!-- 04 TIPS -->
+<section class="chapter" id="tips">
+  <div class="ch-head"><div class="ch-no">04</div><div class="ch-t"><div class="k">Avoid · Advise</div><h2>避雷与好建议</h2><p>从小红书和大众点评的笔记、评论里挑出来的，只保留和你行程有关的。</p></div></div>
+  <div class="sheet tips">
+    <div class="tcol">
+      <h3>⚠ 避雷</h3>
+      <div class="tp"><div class="e">🚧</div><div><b>龙龛附近有停车场“设路锥引流”</b><p>有网友遇到停车场自己摆路锥拦路，把车引到离码头 3 km 外的停车场，再让人坐 8 元的观光车。直接导航到码头附近的村内停车点就行，10 元/次。</p><div class="s">小红书 · 龙龛码头附近停车场避雷</div></div></div>
+      <div class="tp"><div class="e">🌙</div><div><b>三塔倒影停车场不要停过夜</b><p>夜里道闸抬起、没人值守，第二天按封顶收 30 元过夜费。白天停没问题。</p><div class="s">小红书 · 避雷三塔倒影停车场</div></div></div>
+      <div class="tp"><div class="e">🙅</div><div><b>喜洲路边有人拦车收费</b><p>路边有人喊着收 3 元、10 元停车费。古镇里面有免费停车的地方，可以导航“城北老人协会停车场”一带找路边位。</p><div class="s">小红书 · 喜洲古镇免费停车</div></div></div>
+      <div class="tp"><div class="e">🛺</div><div><b>喜洲去海舌的小黄车会拉你去买票</b><p>拉客的车会把你拉到集散中心停车场，要求买票。你是自驾，直接导航到海舌生态公园停车场。</p><div class="s">小红书 · 海舌公园避雷</div></div></div>
+      <div class="tp"><div class="e">🚡</div><div><b>中和索道下午容易排长队</b><p>旺季有人从 10 点排到 14:30。午后容易起雾、刮风，索道会临时停运。你的计划是 14:00 上山，建议准时到，先买票再排队。</p><div class="s">小红书 · 多篇</div></div></div>
+      <div class="tp"><div class="e">🫁</div><div><b>别信“上山必须吸氧”</b><p>路边会有人推销氧气瓶、防寒服、野路线，大多是套路。</p><div class="s">小红书 · 苍山索道避雷</div></div></div>
+    </div>
+    <div class="tcol">
+      <h3>✦ 好建议</h3>
+      <div class="tp"><div class="e">🌅</div><div><b>三天全是晴天</b><p>日出约 07:50，提前到龙龛码头前排喂海鸥。日落约 18:38，蓝调大约到 19:00。</p><div class="s">中国天气网 · 小红书 12/2 笔记</div></div></div>
+      <div class="tp"><div class="e">🌲</div><div><b>12 月初是水杉最红的时候</b><p>水杉、红嘴鸥和日出能同框。C 区是网红机位，A 区（悦己摄影工作室前）几乎没人。</p><div class="s">小红书 · 龙龛码头观日出攻略</div></div></div>
+      <div class="tp"><div class="e">🅿</div><div><b>环海西线停车基本 5–10 元/次</b><p>多数是村民或商家自建的停车点，选 10 元的就行，20 元的没必要。车被划了停车点一般不负责，贵重物品别放车上。</p><div class="s">小红书 · 洱海西线自驾停车攻略</div></div></div>
+      <div class="tp"><div class="e">🌉</div><div><b>兴盛大桥停车</b><p>大理港停车场离得近。下午到的话停桥西侧的路边划线车位。州博物馆停车场周一闭馆不能停，你是周日去，没有影响。</p><div class="s">小红书</div></div></div>
+      <div class="tp"><div class="e">🧥</div><div><b>苍山、云想山、下关风都很大</b><p>白天晒，早晚 3–6℃，抓绒或薄羽绒必带；紫外线强，帽子、墨镜、防晒都要。</p><div class="s">多篇笔记</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 FOOD -->
+<section class="chapter" id="food">
+  <div class="ch-head"><div class="ch-no">05</div><div class="ch-t"><div class="k">Taste of Dali</div><h2>大众点评上的高人气店</h2><p>对应你计划里的几顿饭，评价数来自大众点评（12/2）。</p></div></div>
+  <div class="sheet food">
+    <div class="fz"><h3>古城午饭 · 小吃</h3><div class="when">周六 11:45–13:30</div>
+      <div class="fi"><div class="e">🌯</div><div><b>杨记饵块</b><span>2008 条评价</span></div><em>¥8</em></div>
+      <div class="fi"><div class="e">🍜</div><div><b>新民小食堂</b><span>928 条</span></div><em>¥30</em></div>
+      <div class="fi"><div class="e">🥣</div><div><b>九嬢稀豆粉</b><span>783 条 · 北门菜市场</span></div><em>¥8</em></div>
+      <div class="fi"><div class="e">🥔</div><div><b>云小孃烧洋芋</b><span>126 条</span></div><em>¥26</em></div>
+      <div class="fi"><div class="e">🧀</div><div><b>杨二孃烤乳扇</b><span>165 条</span></div><em>¥5</em></div>
+      <div class="fi"><div class="e">🍄</div><div><b>方舟胖子厨房</b><span>野生菌云南菜</span></div><em>¥74</em></div>
+    </div>
+    <div class="fz"><h3>喜洲午饭</h3><div class="when">周日 12:00–14:00</div>
+      <div class="fi"><div class="e">🌾</div><div><b>春宗棠·稻田餐厅</b><span>7870 条 · 云南菜</span></div><em>¥79</em></div>
+      <div class="fi"><div class="e">🏮</div><div><b>喜洲翰林餐厅</b><span>7561 条 · 百年老宅</span></div><em>¥70</em></div>
+      <div class="fi"><div class="e">🍳</div><div><b>芗喜·现炒云南菜</b><span>5912 条 · 转角楼</span></div><em>¥75</em></div>
+      <div class="fi"><div class="e">🍲</div><div><b>四方街食店</b><span>3349 条</span></div><em>¥53</em></div>
+      <div class="fi"><div class="e">🥐</div><div><b>四方街破酥粑粑</b><span>大众点评高频标签</span></div><em>小吃</em></div>
+    </div>
+    <div class="fz"><h3>晚饭 · 伴手礼</h3><div class="when">周六 / 周日晚</div>
+      <div class="fi"><div class="e">🎸</div><div><b>喝丢一只鞋酒馆</b><span>下关开发区 · 民谣</span></div><em>¥45</em></div>
+      <div class="fi"><div class="e">🎶</div><div><b>隐·民谣酒馆</b><span>洱海生态城</span></div><em>—</em></div>
+      <div class="fi"><div class="e">👒</div><div><b>金花小阿妹</b><span>古城 · 白族手工菜</span></div><em>¥69</em></div>
+      <div class="fi"><div class="e">🌸</div><div><b>鲜花饼 · 玫瑰酱 · 乳扇</b><span>伴手礼</span></div><em></em></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 TODO -->
+<section class="chapter" id="todo">
+  <div class="ch-head"><div class="ch-no">06</div><div class="ch-t"><div class="k">Checklist</div><h2>出发清单</h2><p>勾选状态会保存在这台设备的浏览器里。</p></div></div>
+  <div class="sheet todo" id="todoList"></div>
+</section>
+
+<div class="colophon"><div class="mk">大 理</div>行程依据：你的《大理旅游计划》Word · 资料：小红书 · 大众点评 · 百度百科 / 携程 / 马蜂窝 · 大理发布 · 中国天气网 · OpenStreetMap · Google 地图<br>底图 © 高德地图 / Google · 核查于 2026 年 12 月 2 日 · 停车价格与开放时间以现场为准</div>
+</div>
+
+<!-- mobile shell (iPhone) -->
+<header class="mhead" id="mhead">
+  <div><b>大理 · 自驾行旅手册</b><span>12/5 周六 08:35 – 12/7 周一 10:00 · 三天晴 4–18℃</span></div>
+  <div class="seal-s">风花<br>雪月</div>
+</header>
+<div class="msheet" id="msheet">
+  <div class="mgrab" id="mgrab">
+    <div class="bar"><i></i></div>
+    <div class="seg" id="seg">
+      <button data-p="plan" class="on">行程</button><button data-p="parking">停车</button><button data-p="check">开放预约</button><button data-p="tips">避雷建议</button><button data-p="food">美食</button><button data-p="todo">清单</button>
+    </div>
+  </div>
+  <div class="panes" id="panes">
+    <div class="pane on" data-p="plan"></div><div class="pane" data-p="parking"></div><div class="pane" data-p="check"></div>
+    <div class="pane" data-p="tips"></div><div class="pane" data-p="food"></div><div class="pane" data-p="todo"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- DATA ---------- */
+const IS_M=window.matchMedia('(max-width:760px)').matches||/[?&]mobile=1/.test(location.search);
+const C={sat:'#b5532e',sun:'#1f6e8c',mon:'#5c6670',food:'#c27a1a',park:'#2f5d9e'};
+const S={ // stops (GCJ-02)
+ airport:{n:'大理凤仪机场',ll:[25.6511,100.3183],i:{抵达:'周六 08:35',取车:'09:15–09:45，行李放车上'},tip:'取车时把车身划痕拍照留证'},
+ daoying:{n:'三塔倒影公园',ll:[25.7020,100.1508],i:{时间:'08:00–18:00',门票:'套票含；或买饮品低消 9.9 元起'},tip:'早上风小，倒影最清楚；园子小，15 分钟能逛完'},
+ gucheng:{n:'大理古城 · 午饭',ll:[25.6930,100.1615],food:1,i:{推荐:'杨记饵块 · 新民小食堂 · 九嬢稀豆粉 · 烤乳扇'},warn:'古城内禁止机动车驶入，车要停在城外'},
+ zhonghe:{n:'苍山中和索道',ll:[25.6944,100.1447],alert:1,i:{时间:'约 08:00/08:30 开 · 17:00 收班',门票:'往返 + 苍山门票约 95–130 元',购票:'只能现场买，带身份证'},tip:'露天双人吊椅，俯瞰洱海；恐高的人慎重；上行途中有墓地',warn:'导航搜“中和索道售票处”；下午排队可能久，先买票再排队；出发前一天看「苍山洗马潭索道」公众号有没有停运通知'},
+ yunxiang:{n:'云想山（路极公园）',ll:[25.5888,100.2752],i:{门票:'草坪免费；核心区低消 38 元',日落:'约 18:38，蓝调约 19:00'},warn:'山顶风巨大，带外套；从中和出发约 52 分钟'},
+ xiaguan:{n:'下关市区 · 晚饭',ll:[25.6000,100.2420],food:1,i:{可选:'喝丢一只鞋酒馆（民谣，人均 45 元）等'}},
+ longkan:{n:'龙龛码头',ll:[25.6980,100.2068],alert:1,i:{时间:'全天 · 日出约 07:50',门票:'免费'},tip:'12 月初水杉最红；C 区是网红机位，A 区几乎没人',warn:'有停车场设路锥把车引到 3 km 外，别跟着走'},
+ gudu:{n:'龙龛古渡',ll:[25.6916,100.2093],i:{门票:'免费',提示:'码头外的早餐比里面便宜'}},
+ caicun:{n:'才村码头',ll:[25.7186,100.1938],i:{门票:'免费进入',提示:'旺季 10–17 点车位紧张'}},
+ panxi:{n:'磻溪 S 湾',ll:[25.7630,100.1520],i:{提示:'生态廊道禁止机动车，车停村里停车场'}},
+ xizhou:{n:'喜洲古镇 · 午饭',ll:[25.8503,100.1307],food:1,i:{门票:'古镇免费；80 元套票可以不买',推荐:'春宗棠 · 翰林餐厅 · 四方街食店'},warn:'路边有人拦车收停车费'},
+ langdao:{n:'生态廊道（喜洲段）',ll:[25.8590,100.1590],i:{提示:'边走边看'}},
+ haishe:{n:'海舌公园 · 爱在海舌',ll:[25.8674,100.1557],alert:1,i:{时间:'免费 09:00–12:00；下午收费',门票:'下午约 40–45 元'},warn:'别跟喜洲拉客的小黄车走，自驾直接导航停车场'},
+ luwo:{n:'鹿卧山（鹿鹅山遗址）',ll:[25.83527,100.21651],alert:1,i:{停车:'路边免费',停留:'约 30 分钟'},warn:'下坡土路陡滑，入口不好找，穿防滑鞋'},
+ xiaoputuo:{n:'小普陀',ll:[25.8083,100.2265],i:{门票:'岸边免费；登岛船约 15 元',时间:'登岛 09:00–18:00'},tip:'冬季拍海鸥的好地方'},
+ haitian:{n:'海天阁观音菩萨庙',ll:[25.83749,100.2109],i:{路线:'环海东路步行上去，南侧小径到湖边'},tip:'在鹿卧山旁约 600 m；人少的小众机位'},
+ xingsheng:{n:'兴盛大桥',ll:[25.5996,100.2311],i:{时间:'全天 · 桥灯约 19:00–20:30',门票:'免费'},warn:'桥上有车，只走人行道'}
+};
+const PK=[ // parking (GCJ-02)
+ {id:'p_air',n:'机场租车点 / 机场停车场',ll:[25.6495,100.3160],pr:'按租车公司',for:'airport',ds:'按租车订单指引到取车点；还车也在这里',day:'sat',approx:1},
+ {id:'p_dy1',n:'三塔倒影公园南门门前停车场',ll:[25.7008,100.1515],pr:'按次 · 白天',for:'daoying',ds:'导航“三塔倒影公园南门”。很早就会停满，也可以停临近小道的路边。<b>别停过夜</b>（有 30 元封顶过夜费的投诉）',day:'sat',approx:1},
+ {id:'p_dy2',n:'崇圣寺三塔文化旅游区停车场',ll:[25.70605,100.14532],pr:'¥10/次',for:'daoying',ds:'车位充足、不堵，步行约 10 分钟到倒影公园',day:'sat'},
+ {id:'p_gc1',n:'南门绿玉农贸市场停车场',ll:[25.68385,100.16400],pr:'¥5/小时 · 24h 封顶 50',for:'gucheng',ds:'古城政府统一收费标准；紧挨南门，走路就能进古城吃饭',day:'sat'},
+ {id:'p_gc2',n:'古城西南 1 门停车场',ll:[25.69227,100.15754],pr:'¥5/小时（统一标准）',for:'gucheng',ds:'OSM 标注为公共收费停车场，离西南门很近',day:'sat'},
+ {id:'p_zh',n:'苍山中和索道停车场',ll:[25.69483,100.14387],pr:'约 ¥12 / 2–3 小时',for:'zhonghe',ds:'导航“中和索道停车场”，停车场很大，紧挨售票处',day:'sat'},
+ {id:'p_yx',n:'云想山（路极公园）停车场',ll:[25.58772,100.27663],pr:'¥10 / 3 小时内',for:'yunxiang',ds:'自驾最省心；别骑电动车上山',day:'sat'},
+ {id:'p_lk1',n:'龙龛码头村内停车点（阳光便利店 / 爱情巷）',ll:[25.69676,100.20539],pr:'¥10/次',for:'longkan',ds:'导航“阳光便利店（环海西路店）”，步行 2–3 分钟到码头；车位少，看日出要早到',day:'sun'},
+ {id:'p_lk2',n:'龙龛生态园停车场',ll:[25.69625,100.20583],pr:'¥10',for:'longkan',ds:'从景观大道进，大路不堵；有洗手间；步行约 200 m 到湖边',day:'sun'},
+ {id:'p_gd',n:'龙龛古渡停车场',ll:[25.69298,100.20620],pr:'¥10/次（右拐）· 按时（左拐）',for:'gudu',ds:'走到路尽头优先右拐，10 元/次但车位少；左拐按小时收，车位多',day:'sun'},
+ {id:'p_cc1',n:'才村码头旁停车场（海杰豪酒店地上车场）',ll:[25.71687,100.19194],pr:'¥10 起',for:'caicun',ds:'停好后右转步行约 1 分钟到才村码头',day:'sun'},
+ {id:'p_cc2',n:'大理旅游集散中心（才村）',ll:[25.72090,100.18982],pr:'免费（网友实测）',for:'caicun',ds:'往才村里走只有一条路，看到牌子拐进去就是一大片停车场；离码头稍远',day:'sun',approx:1},
+ {id:'p_px',n:'磻溪 S 湾地面停车场 / 生态廊道入口',ll:[25.7642,100.1503],pr:'¥10/次（路边有免费位）',for:'panxi',ds:'导航“磻溪S湾地面停车场”或“大理烟草科技小院”，一直往里开停最里面',day:'sun',approx:1},
+ {id:'p_xz1',n:'喜洲古镇南地面停车场',ll:[25.84839,100.13115],pr:'¥10/次',for:'xizhou',ds:'正规停车场，白天 10 元随便停',day:'sun'},
+ {id:'p_xz2',n:'喜洲城北老人协会停车场一带',ll:[25.8545,100.1312],pr:'路边免费',for:'xizhou',ds:'导航到这里，在附近巷子路边找免费位（没有拦杆）',day:'sun',approx:1},
+ {id:'p_hs',n:'海舌生态公园停车场',ll:[25.87557,100.15867],pr:'约 ¥10',for:'haishe',ds:'还能再往里开，开到尽头找餐厅或民宿停车，10 元',day:'sun'},
+ {id:'p_lw',n:'鹿卧山路边停车',ll:[25.8360,100.2172],pr:'免费',for:'luwo',ds:'弯道处小摊旁的路边就能停',day:'sun',approx:1},
+ {id:'p_ht',n:'海天阁路边停车',ll:[25.8381,100.2117],pr:'免费',for:'haitian',ds:'环海东路路边停好，步行上去',day:'sun',approx:1},
+ {id:'p_xpt',n:'小普陀路边停车',ll:[25.8095,100.2275],pr:'¥10（门口）/ 往前免费',for:'xiaoputuo',ds:'门口有人收 10 元，稍往前开一点就没人收费了',day:'sun',approx:1},
+ {id:'p_xs1',n:'大理港停车场',ll:[25.60143,100.23516],pr:'按时收费',for:'xingsheng',ds:'离兴盛大桥最近的停车场之一',day:'sun'},
+ {id:'p_xs2',n:'大理州博物馆停车场（桥东）',ll:[25.59742,100.23163],pr:'免费（周一闭馆不能停）',for:'xingsheng',ds:'你是周日去，可以停；也可以停桥西路边划线车位',day:'sun'}
+];
+const DAYS={
+ sat:{t:'周六 12/5 · 古城和苍山',s:'避开海边周六人最多的时候',wx:'☀ 晴 4–18℃ · 日落 18:38',items:[
+   {tm:'08:35',st:'airport',no:1,h:'到大理机场',o:'8:35 到大理机场',chips:[['cg','三天均晴']]},
+   {tm:'09:15',te:'09:45',st:'airport',no:1,h:'机场取车 · 行李放车上',o:'机场取车，行李放车上',chips:[['ct','取车拍照留证']]},
+   {tm:'10:00',te:'11:00',st:'daoying',drive:'🚗 机场 → 三塔倒影 约 57 分钟 · 33 km',h:'前往大理古城区域',o:'前往大理古城区域',chips:[['ct','🚗 约 57 分钟']]},
+   {tm:'11:00',te:'11:30',st:'daoying',no:2,h:'三塔倒影公园（拍照不进去）',o:'三塔倒影公园（拍照不进去）',chips:[['cg','无需预约'],['','08:00–18:00'],['','低消 9.9 元入园']]},
+   {tm:'11:45',te:'13:30',st:'gucheng',no:'食',f:1,h:'午饭（古城吃）· 可考虑吃小吃',o:'午饭（古城吃），可考虑吃小吃',chips:[['','杨记饵块'],['','新民小食堂'],['','九嬢稀豆粉']]},
+   {tm:'14:00',te:'17:00',st:'zhonghe',no:3,h:'上苍山（坐“中和索道”）· 俯瞰洱海',o:'上苍山（坐“中和索道”），主要目的俯瞰洱海',chips:[['cb','现场购票 · 带身份证'],['cw','17:00 收班'],['','山上冷，带外套']],extra:'14:00 准时到，先去楼梯上的售票处买票再排队。部分笔记写 16:00 停止检票，下山前留出排队时间。'},
+   {tm:'17:00',te:'19:00',st:'yunxiang',no:4,h:'有时间就去酒店入住，然后云想山看日落',o:'有时间就去酒店入住，然后云想山看日落',chips:[['ct','🚗 中和 → 云想山 约 52 分钟'],['cw','日落 18:38'],['cg','免费 · 低消 38']],extra:'中和收班后直接开过去，大约 17:55 到，赶得上日落。入住要看酒店是否顺路。'},
+   {tm:'19:00',te:'21:00',st:'xiaguan',no:'食',f:1,h:'晚饭（市区）',o:'待定，可选项如海边民谣酒吧等',chips:[['','喝丢一只鞋酒馆 · 民谣']]}
+ ]},
+ sun:{t:'周日 12/6 · 顺时针绕洱海游览',s:'拍照为主，不沿海骑行；整体走路少、体力消耗不大',wx:'☀ 晴 6–18℃ · 日出 07:50 · 日落 18:38',items:[
+   {tm:'07:30',te:'09:00',st:'longkan',no:1,h:'早上看日出（看情况）· 龙龛码头',o:'早上看日出（看情况）龙龛码头，顺便去龙龛古渡（拍照）',chips:[['cg','日出约 07:50'],['cw','停车位紧张，早到']]},
+   {tm:'',st:'gudu',no:2,h:'顺便去龙龛古渡（拍照）',o:'顺便去龙龛古渡（拍照）',chips:[['','步行 / 短途开车']]},
+   {tm:'09:00',te:'10:00',st:'gudu',no:'食',f:1,h:'早饭（也可以选择回酒店继续睡觉）',o:'早饭（也可以选择回酒店继续睡觉）',chips:[['','码头外面的早餐更便宜']]},
+   {tm:'10:00',te:'11:00',st:'caicun',no:3,h:'才村码头',o:'才村码头',chips:[['cg','免费进入']]},
+   {tm:'11:00',te:'12:00',st:'panxi',no:4,h:'磻溪 S 湾拍照',o:'磻溪 S 湾拍照',chips:[['cw','廊道禁止机动车']]},
+   {tm:'12:00',te:'14:00',st:'xizhou',no:5,f:1,h:'喜洲古镇（午饭）',o:'不要在里头逛，纯商业',chips:[['cg','古镇免费'],['','80 元套票可以不买']]},
+   {tm:'午后',st:'langdao',no:6,h:'边走边看 · 廊道',o:'午饭后就边走边看，不用在意时间；拍照为主，不沿海骑行了',chips:[['','不用在意时间']]},
+   {tm:'',st:'haishe',no:7,h:'海舌公园',o:'廊道、海舌公园',chips:[['cw','下午现场买票约 40–45 元']],extra:'免费预约只有上午，你下午到需要现场买票，凭票可以免费骑自行车。'},
+   {tm:'',st:'luwo',no:8,h:'鹿卧山拍照',o:'鹿卧山拍照 + 小普陀拍照',chips:[['ct','🚗 绕北岸约 55 分钟'],['cw','下坡陡滑']]},
+   {tm:'',st:'xiaoputuo',no:9,h:'小普陀拍照',o:'鹿卧山拍照 + 小普陀拍照',chips:[['cg','岸边免费'],['','登岛船约 15 元']]},
+   {tm:'',st:'haitian',no:10,h:'海天阁观音菩萨庙 · 找去海边的小路拍照',o:'导航海天阁观音菩萨庙，找去海边的小路拍照',chips:[['','南侧小径下到湖边']]},
+   {tm:'日落',st:'xingsheng',no:11,h:'兴盛大桥日落',o:'文笔山或兴盛大桥日落（文笔山不推荐）',chips:[['ct','🚗 东岸 → 下关 约 55 分钟'],['cw','日落 18:38'],['','桥灯 19:00–20:30']]},
+   {tm:'晚上',st:'xingsheng',no:'食',f:1,h:'晚饭 · 买伴手礼（例如鲜花饼）',o:'晚饭；买伴手礼，例如鲜花饼',chips:[['','鲜花饼 · 玫瑰酱 · 乳扇']]}
+ ]},
+ mon:{t:'周一 12/7 · 还车返程',s:'Word 里没有这一天，下面是补充建议',wx:'🌤 晴转多云 6–18℃',items:[
+   {tm:'07:30',st:'xingsheng',no:'↗',g:1,h:'出发去机场',o:'（补充）从下关出发约 23 分钟，从古城出发约 55 分钟',chips:[['ct','按酒店位置决定几点走']]},
+   {tm:'08:30',st:'airport',no:1,h:'机场还车 · 值机',o:'（补充）油量或电量按租车要求；托运在起飞前 45 分钟截止',chips:[['cw','08:30 前到还车点']]},
+   {tm:'10:00',st:'airport',no:'✈',h:'起飞',o:'（补充）'}
+ ]}
+};
+const ROUTE={
+ sat:[['airport',[25.640,100.285],[25.618,100.250],[25.607,100.232],[25.630,100.200],[25.665,100.170],[25.690,100.157],'daoying'],['daoying',[25.697,100.157],'gucheng'],['gucheng',[25.694,100.152],'zhonghe'],['zhonghe',[25.665,100.172],[25.625,100.205],[25.600,100.240],[25.592,100.262],'yunxiang'],['yunxiang',[25.597,100.255],'xiaguan']],
+ sun:[['longkan','gudu'],['gudu',[25.700,100.204],[25.708,100.198],'caicun'],['caicun',[25.7297,100.1863],[25.7452,100.1657],'panxi'],['panxi',[25.790,100.146],[25.830,100.138],'xizhou'],['xizhou',[25.856,100.145],'langdao','haishe'],['haishe',[25.880,100.150],[25.905,100.135],[25.955,100.142],[25.962,100.170],[25.935,100.192],[25.905,100.200],[25.870,100.212],'luwo'],['luwo',[25.822,100.222],'xiaoputuo'],['xiaoputuo',[25.822,100.220],'haitian'],['haitian',[25.800,100.235],[25.760,100.250],[25.720,100.262],[25.660,100.255],[25.615,100.240],'xingsheng']],
+ mon:[['xingsheng',[25.618,100.250],[25.640,100.285],'airport']]
+};
+const LEGS={sat:{0:'🚗 57 分钟',3:'🚗 约 52 分钟'},sun:{5:'🚗 绕北岸 55 分钟',8:'🚗 约 55 分钟'},mon:{0:'🚗 下关出发 23 分钟'}};
+
+/* ---------- MAP ---------- */
+const GAODE='https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}';
+const map=L.map('map',{zoomControl:true,scrollWheelZoom:true,zoomSnap:.25});
+const bases={
+ '高德地图':L.tileLayer(GAODE,{subdomains:'1234',maxZoom:18,attribution:'© 高德地图'}),
+ 'Google 地图':L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&gl=CN&x={x}&y={y}&z={z}',{subdomains:'0123',maxZoom:20,attribution:'© Google'}),
+ '高德卫星':L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'© 高德地图'})
+};
+bases['高德地图'].addTo(map);
+L.control.layers(bases,null,{position:'topright'}).addTo(map);
+const G={spot:L.layerGroup().addTo(map),park:L.layerGroup().addTo(map),route:L.layerGroup().addTo(map),walk:L.layerGroup().addTo(map)};
+const nav=(ll,name)=>`<a target="_blank" rel="noopener" href="https://uri.amap.com/marker?position=${ll[1]},${ll[0]}&name=${encodeURIComponent(name)}&coordinate=gaode&callnative=1">高德导航</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${ll[0]},${ll[1]}">Google</a>`;
+function spPopup(k){const o=S[k];let h=`<div class="pp"><h5>${o.n}</h5><div class="r">`;for(const[a,b]of Object.entries(o.i||{}))h+=`<b>${a}</b><span>${b}</span>`;h+='</div>';if(o.tip)h+=`<div class="t">✦ ${o.tip}</div>`;if(o.warn)h+=`<div class="w">⚠ ${o.warn}</div>`;const ps=PK.filter(p=>p.for===k);if(ps.length)h+=`<div class="t" style="background:#e8eef8;color:#1f3f6e">🅿 ${ps.map(p=>p.n.split('（')[0]+' '+p.pr).join('；')}</div>`;return h+`<div class="nav">${nav(o.ll,o.n)}</div></div>`}
+function pkPopup(p){return `<div class="pp"><h5>🅿 ${p.n}</h5><div class="r"><b>价格</b><span><b style="color:#2f5d9e">${p.pr}</b></span><b>服务</b><span>${S[p.for].n}</span></div><div class="t" style="background:#e8eef8;color:#1f3f6e">${p.ds}</div>${p.approx?'<div class="w" style="background:#f3f0e8;color:#6b5a3a">位置是根据笔记描述估计的，请以现场为准</div>':''}<div class="nav">${nav(p.ll,p.n)}</div></div>`}
+
+let cur='sat',markers={},pmarkers={},routeLines=[],carMarker=null,anim=null;
+function pinIcon(lab,col,alert,big){return L.divIcon({className:'',html:`<div class="pin ${alert?'alert':''} ${big?'big':''}" style="background:${col}"><span>${lab}</span></div>`,iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-28]})}
+function render(day){
+  cur=day;Object.values(G).forEach(g=>g.clearLayers());markers={};pmarkers={};routeLines=[];
+  const col=C[day],D=DAYS[day];
+  // route
+  ROUTE[day].forEach((seg,i)=>{const pts=seg.map(x=>typeof x==='string'?S[x].ll:x);routeLines.push(...(routeLines.length?pts.slice(1):pts));
+    L.polyline(pts,{color:'#fff',weight:9,opacity:.85,lineCap:'round',lineJoin:'round'}).addTo(G.route);
+    L.polyline(pts,{color:col,weight:5,lineCap:'round',lineJoin:'round',dashArray:day==='mon'?'2 9':null}).addTo(G.route);
+    const lg=(LEGS[day]||{})[i];if(lg){L.tooltip({permanent:true,direction:'center',className:'leg'}).setLatLng(pts[Math.floor(pts.length/2)]).setContent(`<span style="background:${col}">${lg}</span>`).addTo(G.route)}});
+  // stops (unique)
+  const seen={};D.items.forEach(it=>{if(seen[it.st]||it.drive)return;seen[it.st]=1;const o=S[it.st];
+    const lab=it.no;const c=(it.f||o.food)?C.food:(it.g?'#8a8f93':col);
+    markers[it.st]=L.marker(o.ll,{icon:pinIcon(lab,c,o.alert)}).addTo(G.spot).bindPopup(spPopup(it.st)).bindTooltip(o.n,{permanent:true,direction:'right',offset:[10,-15],className:'lbl'});});
+  // parking for these stops
+  PK.filter(p=>seen[p.for]).forEach(p=>{
+    const ic=L.divIcon({className:'',html:`<div class="ppin"><b>P</b><span>${p.pr.split(' ')[0].replace('（统一标准）','')}</span></div>`,iconSize:[90,22],iconAnchor:[11,11],popupAnchor:[0,-10]});
+    pmarkers[p.id]=L.marker(p.ll,{icon:ic,zIndexOffset:-100}).addTo(G.park).bindPopup(pkPopup(p));
+    L.polyline([p.ll,S[p.for].ll],{color:C.park,weight:2,dashArray:'3 5',opacity:.8}).addTo(G.walk);
+  });
+  fitDay();
+  // side
+  document.getElementById('dayhead').innerHTML=`<div class="t" style="--c:${col}">${D.t}<span class="wx">${D.wx}</span></div><div class="s">${D.s}</div>`;
+  document.getElementById('dayhead').style.setProperty('--c',col);
+  const L2=document.getElementById('list');L2.style.setProperty('--c',col);
+  L2.innerHTML=D.items.map((it,idx)=>{
+    const o=S[it.st];const ps=it.drive?[]:PK.filter(p=>p.for===it.st);
+    const showPk=ps.length&&!D.items.slice(0,idx).some(x=>x.st===it.st&&!x.drive);
+    return `<div class="it" data-i="${idx}" data-st="${it.st}">
+      <div class="tm">${it.tm||'·'}${it.te?`<small>– ${it.te}</small>`:''}</div>
+      <div><h4>${it.drive?'<span class="no g">🚗</span>':`<span class="no ${it.f?'f':''} ${it.g?'g':''}">${it.no}</span>`}${it.h}</h4>
+      <div class="orig">${it.o}</div>
+      <div class="chips">${(it.chips||[]).map(c=>`<span class="chip ${c[0]}">${c[1]}</span>`).join('')}</div>
+      <div class="more">
+        ${it.drive?`<div class="tipbox t">${it.drive}</div>`:''}
+        ${it.extra?`<div class="tipbox t">✦ ${it.extra}</div>`:''}
+        ${!it.drive&&o.warn?`<div class="tipbox w">⚠ ${o.warn}</div>`:''}
+        ${!it.drive&&o.tip?`<div class="tipbox t">✦ ${o.tip}</div>`:''}
+        ${showPk?`<div class="pk"><div class="pk-h"><span>🅿 附近停车</span><span>${ps.length} 处</span></div>${ps.map(p=>`<div class="pk-r" data-pk="${p.id}"><b>${p.n}</b><span class="pr">${p.pr}</span><span class="ds">${p.ds}${p.approx?'（位置为估计）':''}</span><span class="nav">${nav(p.ll,p.n)}</span></div>`).join('')}</div>`:''}
+        <div class="navs nav">${nav(o.ll,o.n)}</div>
+      </div></div></div>`}).join('');
+  L2.querySelectorAll('.it').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('a'))return;const pk=e.target.closest('.pk-r');if(pk){focusPk(pk.dataset.pk);return;}select(+el.dataset.i,true)}));
+  stopAnim();
+}
+function sheetVisible(){const s=document.getElementById('msheet');if(!IS_M||!s)return 0;return Math.max(0,window.innerHeight-s.getBoundingClientRect().top)}
+function pad(){if(!IS_M)return {padding:[50,50]};const top=(document.getElementById('mhead').offsetHeight||70)+56;return {paddingTopLeft:[24,top],paddingBottomRight:[24,sheetVisible()+24]}}
+function fitDay(){const pts=[...routeLines,...Object.values(pmarkers).map(m=>m.getLatLng())];if(pts.length)map.fitBounds(L.latLngBounds(pts),pad())}
+function select(i,fly){
+  const it=DAYS[cur].items[i];document.querySelectorAll('.it').forEach(el=>el.classList.toggle('on',+el.dataset.i===i));
+  const el=document.querySelector(`.it[data-i="${i}"]`);
+  const st=it.st;Object.entries(markers).forEach(([k,m])=>{const o=S[k];const iti=DAYS[cur].items.find(x=>x.st===k&&!x.drive);m.setIcon(pinIcon(iti.no,(iti.f||o.food)?C.food:(iti.g?'#8a8f93':C[cur]),o.alert,k===st))});
+  if(fly){if(IS_M&&SNAP==='full')setSnap('mid');
+    setTimeout(()=>{const ps=PK.filter(p=>p.for===st).map(p=>p.ll);const b=L.latLngBounds([S[st].ll,...ps]);
+    if(it.drive){map.flyToBounds(L.latLngBounds(routeLines),Object.assign({duration:.8},pad()))}
+    else{map.flyToBounds(b.pad(.6),Object.assign({maxZoom:16,duration:.9},pad()));if(!IS_M)setTimeout(()=>markers[st]&&markers[st].openPopup(),950)}},IS_M?320:0)}
+  if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function focusPk(id){const p=PK.find(x=>x.id===id);if(p.day!==cur){switchDay(p.day)}if(IS_M)setSnap('peek');setTimeout(()=>{map.flyToBounds(L.latLng(p.ll).toBounds(250),Object.assign({maxZoom:17,duration:.8},pad()));setTimeout(()=>pmarkers[id]&&pmarkers[id].openPopup(),850)},IS_M?340:50)}
+function switchDay(d){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.day===d));render(d)}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchDay(t.dataset.day)));
+document.querySelectorAll('.tg[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer;b.classList.toggle('off');const on=!b.classList.contains('off');
+  const groups=k==='park'?[G.park,G.walk]:[G[k]];groups.forEach(g=>on?map.addLayer(g):map.removeLayer(g))}));
+document.getElementById('fit').addEventListener('click',fitDay);
+
+/* route animation */
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;if(carMarker){map.removeLayer(carMarker);carMarker=null}document.getElementById('play').textContent='▶ 播放当日路线'}
+document.getElementById('play').addEventListener('click',()=>{
+  if(anim){stopAnim();return}
+  const pts=routeLines.map(p=>L.latLng(p));const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=pts[i-1].distanceTo(pts[i]);seg.push(d);tot+=d}
+  carMarker=L.marker(pts[0],{icon:L.divIcon({className:'car',html:'🚗',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:1000}).addTo(map);
+  if(IS_M)setSnap('peek');
+  setTimeout(()=>map.fitBounds(L.latLngBounds(pts),pad()),IS_M?320:0);
+  const dur=Math.min(16000,Math.max(6000,tot/8));let t0=null;document.getElementById('play').textContent='■ 停止';
+  const stopsOrder=DAYS[cur].items.filter(x=>!x.drive);
+  function step(ts){if(!t0)t0=ts;const f=Math.min(1,(ts-t0)/dur);let dist=f*tot,i=0;while(i<seg.length&&dist>seg[i]){dist-=seg[i];i++}
+    if(i>=seg.length){carMarker.setLatLng(pts[pts.length-1])}else{const a=pts[i],b=pts[i+1],r=dist/seg[i];carMarker.setLatLng([a.lat+(b.lat-a.lat)*r,a.lng+(b.lng-a.lng)*r])}
+    // highlight nearest stop
+    const here=carMarker.getLatLng();const near=stopsOrder.map((x,ix)=>({ix:DAYS[cur].items.indexOf(x),d:here.distanceTo(S[x.st].ll)})).sort((a,b)=>a.d-b.d)[0];
+    if(near&&near.d<1200)select(near.ix,false);
+    if(f<1)anim=requestAnimationFrame(step);else{anim=null;document.getElementById('play').textContent='▶ 重新播放'}}
+  anim=requestAnimationFrame(step);
+});
+
+/* parking table */
+(function(){const dl={sat:['周六',C.sat],sun:['周日',C.sun]};
+  let h='<tr><th>行程点</th><th>停车场</th><th>价格</th><th class="hide-m">说明</th><th>导航</th></tr>';
+  PK.forEach(p=>{h+=`<tr data-pk="${p.id}"><td><span class="dtag" style="background:${dl[p.day][1]}">${dl[p.day][0]}</span> <span class="st">${S[p.for].n}</span></td><td>${p.n}${p.approx?' <span style="color:#8a8f93;font-size:11px">(位置估计)</span>':''}</td><td class="pr">${p.pr}</td><td class="hide-m" style="color:var(--ink2);font-size:12.5px">${p.ds}</td><td class="nav" style="white-space:nowrap">${nav(p.ll,p.n)}</td></tr>`});
+  const t=document.getElementById('ptab');t.innerHTML=h;
+  t.querySelectorAll('tr[data-pk]').forEach(r=>r.addEventListener('click',e=>{if(e.target.closest('a'))return;if(IS_M){showPane('plan')}else{document.getElementById('plan').scrollIntoView({behavior:'smooth'})}setTimeout(()=>focusPk(r.dataset.pk),IS_M?50:400)}));
+})();
+
+/* checklist */
+(function(){const items=[['周六前','确认租车订单与取车点，驾照、身份证带齐'],['周六前','看「苍山洗马潭索道」公众号，确认中和索道 12/5 正常运营'],['周六','中和索道只能现场买票：两人都带身份证'],['周六','带抓绒 / 薄羽绒：苍山、云想山风大'],['周日前','（可选）海舌公园：你下午到，准备现场买票约 40–45 元'],['周日','07:20 左右到龙龛码头停车，看 07:50 日出'],['周日','穿防滑鞋：鹿卧山下坡陡滑'],['周日晚','加满油或充好电，准备第二天还车'],['周一','最晚 08:30 到机场还车点']];
+  let st={};try{st=JSON.parse(localStorage.getItem('dali_todo')||'{}')}catch(e){}
+  const el=document.getElementById('todoList');
+  el.innerHTML=items.map((x,i)=>`<label class="${st[i]?'done':''}"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span><b>${x[0]}</b> · ${x[1]}</span></label>`).join('');
+  el.querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{st[c.dataset.i]=c.checked;c.parentElement.classList.toggle('done',c.checked);try{localStorage.setItem('dali_todo',JSON.stringify(st))}catch(e){}}));
+})();
+
+/* cover */
+const cv=L.map('coverMap',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
+L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18}).addTo(cv);
+cv.setView([25.79,100.215],11);
+
+/* ---------- iPhone / mobile shell ---------- */
+let SNAP='mid';
+function snapPx(n){const s=document.getElementById('msheet');const H=s.offsetHeight;const vis={peek:Math.min(170,H),mid:Math.round(window.innerHeight*.5),full:H}[n];return H-vis}
+function setSnap(n){if(!IS_M)return;SNAP=n;const s=document.getElementById('msheet');s.classList.remove('drag');s.style.setProperty('--ty',snapPx(n)+'px')}
+function showPane(p){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.dataset.p===p));document.getElementById('panes').scrollTop=0;if(p!=='plan'&&SNAP==='peek')setSnap('mid')}
+if(IS_M){
+  document.body.classList.add('m');
+  document.querySelector('meta[name=theme-color]').setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()||'#f6f1e7');
+  const mw=document.querySelector('.mapwrap');document.body.insertBefore(mw,document.getElementById('mhead'));
+  const pp=document.querySelector('.pane[data-p="plan"]');
+  ['.tabs','#dayhead','#list'].forEach(q=>pp.appendChild(document.querySelector(q)));
+  ['parking','check','tips','food','todo'].forEach(id=>{const sec=document.getElementById(id);const pane=document.querySelector(`.pane[data-p="${id}"]`);
+    const h=sec.querySelector('.ch-t h2'),p=sec.querySelector('.ch-t p');
+    pane.insertAdjacentHTML('beforeend',`<div class="ptitle">${h?h.textContent:''}</div>${p?`<div class="psub">${p.innerHTML}</div>`:''}`);
+    pane.appendChild(sec.querySelector('.sheet'));});
+  document.querySelector('.pane[data-p="todo"]').insertAdjacentHTML('beforeend',`<div class="mcolo">${document.querySelector('.colophon').innerHTML.replace('<div class="mk">大 理</div>','')}</div>`);
+  document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>showPane(b.dataset.p)));
+  // drag sheet
+  const sh=document.getElementById('msheet'),grab=document.getElementById('mgrab'),panes=document.getElementById('panes');
+  let y0=null,t0=0,dragging=false,decided=false,fromPanes=false;
+  const cur=()=>{const m=getComputedStyle(sh).transform;return m&&m!=='none'?new DOMMatrix(m).m42:0};
+  function start(y,fp){y0=y;t0=cur();dragging=false;decided=false;fromPanes=fp}
+  function move(y,e){if(y0===null)return;const dy=y-y0;
+    if(!decided){if(Math.abs(dy)<6)return;decided=true;
+      if(fromPanes&&!(panes.scrollTop<=0&&dy>0)&&SNAP==='full'){y0=null;return}
+      if(fromPanes&&SNAP!=='full'&&dy<0){/* pull up to expand */}
+      dragging=true;sh.classList.add('drag')}
+    if(dragging){e.preventDefault();const ty=Math.max(0,Math.min(sh.offsetHeight-110,t0+dy));sh.style.setProperty('--ty',ty+'px')}}
+  function end(y){if(y0===null)return;const dy=y-y0;y0=null;if(!dragging){return}dragging=false;
+    const ty=cur();const opts=['full','mid','peek'].map(n=>[n,snapPx(n)]);
+    let pick=opts.sort((a,b)=>Math.abs(a[1]-ty)-Math.abs(b[1]-ty))[0][0];
+    if(Math.abs(dy)>40){const order=['full','mid','peek'];const i=order.indexOf(SNAP);pick=dy<0?order[Math.max(0,i-1)]:order[Math.min(2,i+1)];if(Math.abs(dy)>260)pick=dy<0?'full':'peek'}
+    setSnap(pick)}
+  grab.addEventListener('touchstart',e=>start(e.touches[0].clientY,false),{passive:true});
+  panes.addEventListener('touchstart',e=>start(e.touches[0].clientY,true),{passive:true});
+  [grab,panes].forEach(el=>{el.addEventListener('touchmove',e=>move(e.touches[0].clientY,e),{passive:false});el.addEventListener('touchend',e=>end(e.changedTouches[0].clientY))});
+  grab.addEventListener('mousedown',e=>{start(e.clientY,false);const mm=ev=>move(ev.clientY,ev),mu=ev=>{end(ev.clientY);removeEventListener('mousemove',mm);removeEventListener('mouseup',mu)};addEventListener('mousemove',mm);addEventListener('mouseup',mu)});
+  grab.querySelector('.bar').addEventListener('click',()=>setSnap(SNAP==='full'?'mid':SNAP==='mid'?'full':'mid'));
+  map.on('popupopen',()=>{if(SNAP!=='peek')setSnap('peek')});
+  setSnap('mid');map.invalidateSize();
+  addEventListener('resize',()=>{setSnap(SNAP);map.invalidateSize()});
+}
+window.matchMedia('(max-width:760px)').addEventListener('change',e=>{if(!/[?&]mobile=1/.test(location.search))location.reload()});
+
+render('sat');select(0,false);
+if(IS_M){setTimeout(()=>{map.invalidateSize();fitDay()},450)}
+</script>
+</body>
+</html>
